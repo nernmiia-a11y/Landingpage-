@@ -164,10 +164,14 @@ function Hero() {
           <Reveal delay={160}>
             <Rule className="max-w-xs mb-6" />
             <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
+              className="font-light leading-relaxed max-w-sm text-sm mb-4">
+              Du kannst Astrologie verstehen, aber kannst du Menschen wirklich begleiten?
+            </p>
+            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
               className="font-light leading-relaxed max-w-sm text-sm mb-10">
-              Lerne Horoskope psychologisch zu lesen, mit dem Nervensystem zu
-              arbeiten und Astrologie, Coaching und Selbstregulation so zu verbinden,
-              dass daraus echte Veränderung entstehen kann.
+              In dieser Ausbildung lernst du, wie du astrologisches Wissen mit Nervensystem,
+              Emotionen und Coaching verbindest, sodass du Menschen nicht nur analysierst,
+              sondern sie wirklich durch Prozesse führen kannst.
             </p>
           </Reveal>
           <Reveal delay={240}>
@@ -194,13 +198,11 @@ function Hero() {
 // ─── PAIN ─────────────────────────────────────────────────────────────────────
 function Pain() {
   const points = [
-    "Du verstehst bereits viel über Astrologie, aber dir fehlt ein klarer roter Faden in der Deutung.",
-    "Du hast so viel gelernt, aber traust dich noch nicht, Readings zu geben oder Menschen wirklich zu begleiten.",
-    "Du spürst, dass mehr in dir steckt, aber du hältst dich zurück und gehst nicht wirklich los.",
-    "Du machst eine Ausbildung nach der nächsten und kommst trotzdem nicht in die Umsetzung.",
-    "Du merkst, dass Astrologie für dich mehr ist als Wissen, aber du weißt nicht, wie du es wirklich integrierst.",
-    "Du fühlst dich innerlich oft gestresst, blockiert oder überfordert.",
-    "Du willst Menschen wirklich helfen, nicht nur analysieren.",
+    "Du verstehst astrologisch schon viel, aber dir fehlt ein klarer roter Faden, damit du dich wirklich sicher fühlst in deiner Deutung.",
+    "Du hast so viel gelernt, aber wenn es darum geht, Menschen zu begleiten, kommen Zweifel hoch und du hältst dich zurück.",
+    "Du spürst, dass mehr in dir steckt, aber du gehst nicht wirklich los damit.",
+    "Du verstehst vieles im Kopf, aber dein eigenes Leben fühlt sich noch nicht danach an.",
+    "Du willst Menschen wirklich helfen und begleiten und nicht nur analysieren.",
   ];
 
   return (
@@ -236,12 +238,10 @@ function Pain() {
 // ─── TRANSFORMATION ───────────────────────────────────────────────────────────
 function Transformation() {
   const points = [
-    "Horoskope mit Klarheit, Tiefe und Struktur deuten",
-    "Menschen sicher begleiten, statt nur Wissen weiterzugeben",
-    "Deine eigene astrologische Sprache entwickeln",
-    "Mit Angst und inneren Blockaden bewusst umgehen",
-    "Sichtbar werden mit deiner Arbeit",
-    "Eine klare Grundlage für dein eigenes Soul Business aufbauen",
+    "Horoskope klar, tief und strukturiert deuten.",
+    "Menschen sicher begleiten, statt nur Wissen weiterzugeben.",
+    "Bewusster mit inneren Blockaden umgehen und neue Wege eröffnen.",
+    "Sichtbar werden mit deinem Soul Business und authentisch deine Stimme teilen.",
   ];
 
   return (
@@ -284,10 +284,55 @@ function Transformation() {
   );
 }
 
+// ─── WHY DIFFERENT ────────────────────────────────────────────────────────────
+function WhyDifferent() {
+  return (
+    <section className="py-24 md:py-36 px-6 sm:px-10"
+      style={{ background: "#f5f4f2" }}>
+      <div className="max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-[1fr_2fr] gap-16 items-start">
+          <Reveal from="left">
+            <div className="md:sticky md:top-32">
+              <Kicker>Der Unterschied</Kicker>
+              <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
+                className="text-4xl sm:text-5xl font-bold italic leading-tight">
+                Warum diese<br />
+                <span className="not-italic font-light">Ausbildung<br />anders ist</span>
+              </h2>
+              <div className="w-8 h-px mt-6" style={{ background: "#a89070" }} />
+            </div>
+          </Reveal>
+
+          <Reveal from="right" delay={100}>
+            <div className="space-y-6 pt-4 md:pt-14">
+              {[
+                "Die meisten Ausbildungen bringen dir bei, Dinge zu verstehen.",
+                "Aber Verstehen allein verändert noch nichts.",
+                "Viele Menschen wissen unglaublich viel über sich und bleiben trotzdem an denselben Punkten hängen.",
+                "Hier geht es nicht nur um Wissen.",
+                "Du lernst, wie du Astrologie mit emotionaler und körperlicher Wahrnehmung verbindest und wie du Menschen in ihren Prozessen wirklich begleiten kannst.",
+                "Es geht nicht nur darum, Zusammenhänge zu erkennen, sondern darum, wie daraus echte Veränderung entstehen kann.",
+              ].map((text, i) => (
+                <Reveal key={i} delay={i * 60}>
+                  <p style={{ fontFamily: "var(--font-jost)", color: i === 0 || i === 3 ? "#2e2e2e" : "#555555",
+                    fontWeight: i === 0 || i === 3 ? 500 : 300 }}
+                    className={`leading-relaxed text-[15px] ${i === 1 || i === 3 ? "text-base" : ""}`}>
+                    {text}
+                  </p>
+                </Reveal>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ─── BRIDGE: sky mist → dark ──────────────────────────────────────────────────
 function BridgeToDark() {
   return (
-    <div style={{ height: 120, background: "linear-gradient(to bottom, #eaecee, #28201a)" }} />
+    <div style={{ height: 120, background: "linear-gradient(to bottom, #f5f4f2, #28201a)" }} />
   );
 }
 
@@ -330,15 +375,18 @@ function Offer() {
           style={{ background: "linear-gradient(135deg, #d8cbb4, #e0d8cc)" }}>
           <Reveal from="right">
             <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-xl font-semibold italic mb-8">
-              Das Herzstück: Live-Calls.<br />Ein Samstag im Monat.
+              className="text-xl font-semibold italic mb-4">
+              Das Herzstück sind die Live Calls.
+            </p>
+            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
+              className="font-light text-[15px] leading-relaxed mb-8">
+              Ein Samstag im Monat, an dem du lernst, wie du das Gelernte in der Praxis anwendest.
             </p>
             <div className="space-y-5">
               {[
-                "Horoskope tief deuten",
-                "Dein eigenes Chart wirklich verstehen",
-                "Readings geben",
-                "Menschen bewusst begleiten",
+                "Du lernst, Horoskope tiefer zu verstehen und einzuordnen.",
+                "Du arbeitest mit deinem eigenen Chart und beginnst, es wirklich zu integrieren.",
+                "Du bekommst Raum, erste Begleitungen zu üben und Sicherheit in deiner Rolle zu entwickeln.",
               ].map((item, i) => (
                 <div key={i} className="flex gap-4 items-start">
                   <span className="w-4 h-px mt-2.5 shrink-0" style={{ background: "#a89070" }} />
@@ -391,10 +439,9 @@ function Method() {
 
           <div className="space-y-6 mb-12">
             {[
-              "Du lernst nicht nur zu verstehen, sondern auch mit Angst, Blockaden & Selbstsabotage zu arbeiten.",
-              "Du begleitest Menschen durch echte Prozesse, nicht nur durch Analyse.",
-              "Erkenntnis wird zur echten Veränderung.",
-              "Astrologie wird nicht nur bewusstmachend, sondern praktisch, regulierend und transformierend.",
+              "Du lernst bewusster mit Angst, Selbstzweifeln und inneren Mustern umzugehen, anstatt nur Wissen anzusammeln.",
+              "Du begleitest Menschen durch echte Prozesse, die mehr Ergebnisse und Verkörperung ermöglichen.",
+              "Astrologie wird nicht nur bewusst machend, sondern praktisch, regulierend und umsetzbar.",
             ].map((text, i) => (
               <Reveal key={i} delay={i * 70}>
                 <div className="flex gap-5 items-start">
@@ -524,11 +571,12 @@ function Modules() {
 // ─── BUSINESS ─────────────────────────────────────────────────────────────────
 function Business() {
   const items = [
-    "Deine Arbeit klar kommunizieren",
-    "Eine Personal Brand aufbauen",
-    "Sichtbar werden",
-    "Deine Angebote strukturieren",
-    "Verkauf & Sichtbarkeit nervensystemisch verstehen",
+    "Du bringst dein Wissen so auf den Punkt, dass Menschen sofort verstehen, was du anbietest und warum sie zu dir kommen sollten.",
+    "Du entwickelst eine Personal Brand, die sich stimmig anfühlt.",
+    "Du wirst sichtbarer mit dem, was du kannst.",
+    "Du strukturierst deine Angebote klarer.",
+    "Du verstehst Verkauf und Sichtbarkeit nicht nur strategisch, sondern auch nervensystemisch.",
+    "Du lernst, das, was du in Menschen siehst, so in Worte zu fassen, dass sie sich wirklich erkannt fühlen.",
   ];
 
   return (
@@ -589,8 +637,7 @@ function Story() {
                 <Kicker>Über Miia</Kicker>
                 <blockquote style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
                   className="text-2xl sm:text-3xl font-light italic leading-snug mb-6">
-                  "Ein Raum, in dem Astrologie nicht bei Erkenntnis aufhört,
-                  sondern dort beginnt, wo echte Veränderung passiert."
+                  „Ein Raum, in dem Astrologie nicht bei Erkenntnis aufhört, sondern dort beginnt, wo echte Veränderung möglich wird."
                 </blockquote>
                 <div className="w-10 h-px" style={{ background: "#a89070" }} />
               </div>
@@ -598,25 +645,20 @@ function Story() {
               <div className="space-y-4">
                 <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
                   className="font-light leading-relaxed text-[15px]">
-                  Ich habe selbst über Jahre unzählige Ausbildungen gemacht, in Astrologie,
-                  Nervensystemarbeit, Yoga und persönlicher Entwicklung.
+                  Ich habe selbst über Jahre viele Ausbildungen gemacht und lange nur verstanden, indem ich eine Ausbildung nach der nächsten gemacht habe, ohne dass sich wirklich etwas verändert hat.
                 </p>
                 <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
                   className="font-light leading-relaxed text-[15px]">
-                  Ich habe unglaublich viel verstanden, aber ich bin lange nicht wirklich
-                  in die Umsetzung gekommen. Ich habe mich zurückgehalten, mich versteckt,
-                  und gemerkt, wie frustrierend es ist, keine Ergebnisse zu sehen.
+                  Ich habe mich zurückgehalten, gezweifelt und gemerkt, wie frustrierend es ist, wenn Wissen allein nicht reicht.
                 </p>
                 <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
                   className="font-light leading-relaxed text-[15px]">
-                  Ich konnte Menschen zwar Bewusstsein schenken, musste sie aber genau dort
-                  wieder gehen lassen, wo Angst, Blockaden und Selbstsabotage beginnen.
+                  Erst als ich angefangen habe, Astrologie mit Nervensystem, Emotionen und echter Begleitung zu verbinden, habe ich Ergebnisse in meinem Leben gesehen.
                 </p>
                 <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
                   className="text-base font-semibold italic leading-snug">
                   <span style={{ borderLeft: "2px solid #a89070", paddingLeft: "1rem", display: "block" }}>
-                    Heute verbinde ich Astrologie, Coaching, Nervensystem und Business,
-                    damit aus Verständnis echte Verkörperung wird.
+                    Heute verbinde ich genau das, damit aus Wissen echte Umsetzung & Verkörperung entstehen kann.
                   </span>
                 </p>
               </div>
@@ -643,19 +685,20 @@ function Testimonials() {
       style={{ background: "#e8edf0" }}>
       <div className="max-w-6xl mx-auto">
         <Reveal>
-          <Kicker>Client Love</Kicker>
+          <Kicker>Was meine Arbeit bei anderen bewegt</Kicker>
+          <div className="w-8 h-px mb-16" style={{ background: "#a89070" }} />
         </Reveal>
 
-        <div className="grid sm:grid-cols-3 gap-10 mt-4">
+        <div className="grid sm:grid-cols-3 gap-12 mt-4">
           {quotes.map((q, i) => (
             <Reveal key={i} delay={i * 100}>
-              <div className="pt-8" style={{ borderTop: "2px solid #58483a" }}>
+              <div className="flex flex-col gap-6 pt-10" style={{ borderTop: "1px solid #8a9ea8" }}>
                 <span style={{ fontFamily: "var(--font-playfair)", color: "#a89070" }}
-                  className="block text-5xl font-light leading-none mb-4 italic">
+                  className="block text-6xl font-light leading-none italic">
                   "
                 </span>
                 <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-                  className="text-xl font-light italic leading-snug">
+                  className="text-lg font-light italic leading-relaxed">
                   {q.text}
                 </p>
               </div>
@@ -812,7 +855,21 @@ function Pricing() {
             className="text-4xl sm:text-5xl font-bold italic leading-tight mb-4">
             Deine Investition
           </h2>
-          <Rule className="max-w-xs mb-14" />
+          <Rule className="max-w-xs mb-10" />
+          <div className="max-w-xl mb-14 space-y-2">
+            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
+              className="font-light leading-relaxed text-[15px]">
+              Diese Ausbildung ist für dich, wenn du nicht einfach nur noch mehr lernen willst.
+            </p>
+            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
+              className="font-light leading-relaxed text-[15px]">
+              Sondern wenn du spürst, dass dein Wissen Tiefe hat, aber noch keine klare Form.
+            </p>
+            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
+              className="font-light leading-relaxed text-[15px]">
+              Und wenn du bereit bist, dich selbst in diesem Prozess mitzunehmen und wirklich loszugehen.
+            </p>
+          </div>
         </Reveal>
 
         <div className="grid md:grid-cols-[1.2fr_1fr] gap-10 items-start">
@@ -870,6 +927,13 @@ function Pricing() {
             </div>
           </Reveal>
         </div>
+
+        <Reveal delay={200}>
+          <p style={{ fontFamily: "var(--font-jost)", color: "#9a9080" }}
+            className="text-[11px] font-light leading-relaxed mt-14 max-w-xl">
+            Hinweis: Diese Ausbildung dient der persönlichen und beruflichen Weiterbildung. Sie ersetzt keine medizinische oder psychotherapeutische Behandlung und es werden keine Heilversprechen gegeben.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
@@ -944,12 +1008,13 @@ function FinalCTA() {
         <Reveal>
           <Kicker onDark>Dein nächster Schritt</Kicker>
           <h2 style={{ fontFamily: "var(--font-playfair)", color: "#f4f0e8" }}
-            className="text-4xl sm:text-5xl md:text-6xl font-light italic leading-tight mb-3 max-w-2xl">
-            Du musst nicht<br />mehr warten.
+            className="text-4xl sm:text-5xl md:text-6xl font-light italic leading-tight mb-4 max-w-2xl">
+            Du musst nicht länger warten.
           </h2>
-          <p style={{ fontFamily: "var(--font-playfair)", color: "#f4f0e8" }}
-            className="text-2xl sm:text-3xl font-bold italic mb-10">
-            Du darfst jetzt für dich losgehen.
+          <p style={{ fontFamily: "var(--font-jost)", color: "#c4b498" }}
+            className="font-light text-sm leading-relaxed max-w-lg mb-10">
+            Wenn du beim Lesen gemerkt hast, dass dich das hier trifft, dann ist das kein Zufall.<br />
+            Du kannst weiter Wissen sammeln oder anfangen, es wirklich zu leben.
           </p>
           <CTAButton light large>Jetzt starten</CTAButton>
           <p style={{ fontFamily: "var(--font-jost)", color: "#7a7060" }}
@@ -987,6 +1052,7 @@ export default function Page() {
         <Hero />
         <Pain />
         <Transformation />
+        <WhyDifferent />
         <BridgeToDark />
         <Offer />
         <Method />
