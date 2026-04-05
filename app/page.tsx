@@ -571,7 +571,7 @@ function Modules() {
 // ─── BUSINESS ─────────────────────────────────────────────────────────────────
 function Business() {
   const items = [
-    "Du bringst dein Wissen so auf den Punkt, dass Menschen sofort verstehen, was du anbietest und warum sie zu dir kommen sollten.",
+    "Du bringst dein Wissen so auf den Punkt, dass Menschen sofort verstehen, warum sie zu dir kommen sollten.",
     "Du entwickelst eine Personal Brand, die sich stimmig anfühlt.",
     "Du wirst sichtbarer mit dem, was du kannst.",
     "Du strukturierst deine Angebote klarer.",
