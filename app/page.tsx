@@ -2,29 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// ─── Palette (extracted directly from photos) ─────────────────────────────────
-// ivory:    #f4f0e8   warmest near-white
-// cream:    #ece6da   main light bg (warm cream)
-// stone:    #e0d8cc   light stone (warm grey)
-// dune:     #d4c8b0   medium sand-dune
-// skyMist:  #cdd8de   pastel sky blue-grey (from beach horizon)
-// skyLight: #dce8ee   lightest sky tint
-// sand:     #c8b898   warm sand (from beach)
-// mist:     #9aacb4   deeper sky/ocean mist
-// earth:    #7a6858   warm earth
-// deep:     #28201a   warm near-black (shadow tone, not pure black)
-// mid:      #58483a   warm mid-brown
-// bodyText: #504030   body text
-// muteText: #887870   muted warm grey
-// gold:     #a89070   muted warm gold accent
-// rose:     #b88878   dusty rose
+// ─── Design Tokens ───────────────────────────────────────────────────────────
+const C = {
+  bg:       "#FAFAF8",
+  cream:    "#F5F3EF",
+  sand:     "#EBE7E0",
+  taupe:    "#B8AFA6",
+  muted:    "#8A837B",
+  dark:     "#2C2825",
+  medium:   "#6B645D",
+  light:    "#9E978F",
+  lavender: "#B8A9C9",
+  lavLight: "#E8E2F0",
+  lavSoft:  "#D4CCE0",
+  white:    "#FFFFFF",
+};
 
-// ─── Image color grading ──────────────────────────────────────────────────────
-// All images get: filter: sepia(0.08) saturate(0.82) brightness(1.01) contrast(0.94)
-// This subtly mutes colours and ties photos to the warm sand/stone palette
-const IMG_FILTER = "sepia(0.08) saturate(0.82) brightness(1.01) contrast(0.94)";
-
-// ─── Fade-in ──────────────────────────────────────────────────────────────────
+// ─── Fade-in ─────────────────────────────────────────────────────────────────
 function useFadeIn(threshold = 0.1) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -44,77 +38,79 @@ function Reveal({ children, delay = 0, className = "", from = "bottom" }: {
   children: React.ReactNode; delay?: number; className?: string; from?: "bottom" | "left" | "right";
 }) {
   const { ref, visible } = useFadeIn();
-  const translate = from === "left" ? "translateX(-20px)" : from === "right" ? "translateX(20px)" : "translateY(28px)";
+  const translate = from === "left" ? "translateX(-20px)" : from === "right" ? "translateX(20px)" : "translateY(24px)";
   return (
     <div ref={ref} className={className} style={{
       opacity: visible ? 1 : 0,
       transform: visible ? "translate(0)" : translate,
-      transition: `opacity 0.9s cubic-bezier(.16,1,.3,1) ${delay}ms, transform 0.9s cubic-bezier(.16,1,.3,1) ${delay}ms`,
+      transition: `opacity 0.8s cubic-bezier(.16,1,.3,1) ${delay}ms, transform 0.8s cubic-bezier(.16,1,.3,1) ${delay}ms`,
     }}>
       {children}
     </div>
   );
 }
 
-// ─── Kicker label ─────────────────────────────────────────────────────────────
-function Kicker({ children, onDark = false }: { children: React.ReactNode; onDark?: boolean }) {
+// ─── Kicker ──────────────────────────────────────────────────────────────────
+function Kicker({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p style={{ fontFamily: "var(--font-jost)", color: onDark ? "#a89070" : "#a89070" }}
-      className="text-[10px] tracking-[0.3em] uppercase mb-5">
+    <p style={{ fontFamily: "var(--font-body)", color: light ? C.lavSoft : C.lavender, fontWeight: 500 }}
+      className="text-[11px] tracking-[0.25em] uppercase mb-5">
       {children}
     </p>
   );
 }
 
-// ─── Thin rule ────────────────────────────────────────────────────────────────
-function Rule({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
-  return <div className={`h-px ${className}`} style={{ background: onDark ? "#38301e" : "#c8baa8" }} />;
-}
+// ─── CTA Button → Instagram DM ──────────────────────────────────────────────
+const INSTAGRAM_URL = "https://www.instagram.com/miiamoon__/";
 
-// ─── CTA Button ───────────────────────────────────────────────────────────────
-function CTAButton({ children, light = false, large = false }: {
-  children: React.ReactNode; light?: boolean; large?: boolean;
+function CTAButton({ children, variant = "dark", large = false }: {
+  children: React.ReactNode; variant?: "dark" | "light" | "lavender"; large?: boolean;
 }) {
+  const base = `inline-block tracking-[0.14em] uppercase font-medium transition-all duration-300 active:scale-[0.98] ${large ? "px-12 py-[18px] text-[11px]" : "px-9 py-[14px] text-[10px]"}`;
+
+  const styles: Record<string, React.CSSProperties> = {
+    dark: { background: C.dark, color: C.bg, border: "none" },
+    light: { background: "transparent", color: C.bg, border: `1px solid rgba(255,255,255,0.25)` },
+    lavender: { background: C.lavender, color: C.white, border: "none" },
+  };
+
   return (
-    <a href="#anmeldung"
-      className={`inline-block border tracking-[0.18em] uppercase font-medium transition-all duration-300 hover:shadow-sm active:scale-[0.98] ${large ? "px-12 py-4 text-[11px]" : "px-8 py-3 text-[10px]"}`}
-      style={light
-        ? { borderColor: "#d4c8b0", color: "#d4c8b0" }
-        : { borderColor: "#2e2e2e", color: "#2e2e2e" }
-      }
+    <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+      className={base}
+      style={{ fontFamily: "var(--font-body)", borderRadius: "0", ...styles[variant] }}
       onMouseEnter={e => {
-        if (!light) {
-          (e.currentTarget as HTMLElement).style.background = "#2e2e2e";
-          (e.currentTarget as HTMLElement).style.color = "#f4f0e8";
+        if (variant === "dark") {
+          (e.currentTarget as HTMLElement).style.background = "#3E3835";
+        } else if (variant === "lavender") {
+          (e.currentTarget as HTMLElement).style.background = "#A698B8";
+        } else {
+          (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.08)";
         }
       }}
       onMouseLeave={e => {
-        if (!light) {
-          (e.currentTarget as HTMLElement).style.background = "transparent";
-          (e.currentTarget as HTMLElement).style.color = "#2e2e2e";
-        }
+        (e.currentTarget as HTMLElement).style.background = styles[variant].background as string;
       }}
-      >
-      <span style={{ fontFamily: "var(--font-jost)" }}>{children}</span>
+    >
+      {children}
     </a>
   );
 }
 
-// ─── Moon Logo ────────────────────────────────────────────────────────────────
+// ─── Logo ────────────────────────────────────────────────────────────────────
 function Logo({ light = false }: { light?: boolean }) {
-  const col = light ? "#d4c8b0" : "#2e2e2e";
+  const col = light ? "rgba(255,255,255,0.8)" : C.dark;
   return (
-    <span style={{ fontFamily: "var(--font-cormorant)", color: col }}
-      className="text-[1.7rem] font-medium tracking-wide select-none">
+    <span style={{ fontFamily: "var(--font-heading)", color: col }}
+      className="text-[1.6rem] font-normal tracking-wide select-none">
       Miia M
       <span className="inline-flex items-center gap-[2px] mx-[1px]" aria-hidden>
         {[0, 1].map(i => (
           <span key={i} className="inline-block align-middle" style={{
-            width: "0.42em", height: "0.42em", borderRadius: "50%",
+            width: "0.38em", height: "0.38em", borderRadius: "50%",
             border: `0.5px solid ${col}`,
-            boxShadow: `inset -0.13em 0 0 0.025em ${col}`,
+            boxShadow: `inset -0.12em 0 0 0.02em ${col}`,
             background: "transparent",
-            opacity: 0.85,
+            opacity: 0.8,
           }} />
         ))}
       </span>
@@ -123,7 +119,7 @@ function Logo({ light = false }: { light?: boolean }) {
   );
 }
 
-// ─── NAV ──────────────────────────────────────────────────────────────────────
+// ─── NAV ─────────────────────────────────────────────────────────────────────
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -133,140 +129,100 @@ function Nav() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-4" : "bg-transparent py-7"}`}
-      style={scrolled ? { background: "rgba(236,230,218,0.96)", backdropFilter: "blur(6px)", borderBottom: "1px solid #c8baa8" } : {}}>
-      <div className="max-w-6xl mx-auto px-6 sm:px-10 flex items-center justify-between">
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-3" : "bg-transparent py-6"}`}
+      style={scrolled ? { background: "rgba(250,250,248,0.95)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${C.sand}` } : {}}>
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between">
         <Logo />
-        <CTAButton>Jetzt starten</CTAButton>
+        <CTAButton>Schreib mir auf Instagram</CTAButton>
       </div>
     </nav>
   );
 }
 
-// ─── HERO ─────────────────────────────────────────────────────────────────────
+// ─── HERO ────────────────────────────────────────────────────────────────────
 function Hero() {
   return (
     <section className="relative min-h-screen grid md:grid-cols-2 overflow-hidden">
-      {/* LEFT: text panel — warm cream, mirrors the beach sand in the photo */}
-      <div className="relative flex flex-col justify-between px-8 sm:px-14 pt-36 pb-16"
-        style={{ background: "#f5f4f2" }}>
+      {/* LEFT */}
+      <div className="relative flex flex-col justify-between px-8 sm:px-16 lg:px-20 pt-40 pb-20"
+        style={{ background: C.cream }}>
 
         <div className="relative z-10">
           <Reveal delay={80}>
-            <h1 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-6xl sm:text-7xl md:text-8xl font-bold italic leading-[1.0]">
-              Psychologische<br />Astrologen<br />Coaching<br />Ausbildung
+            <p style={{ fontFamily: "var(--font-heading)", color: C.lavender, fontWeight: 600, whiteSpace: "nowrap" }}
+              className="text-[1rem] sm:text-[1.2rem] md:text-[1.4rem] tracking-wide mb-10">
+              Psychologische Astrologen Coaching Ausbildung
+            </p>
+            <h1 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-[2.8rem] sm:text-[3.5rem] md:text-[4rem] lg:text-[4.5rem] leading-[1.08] mb-8">
+              Werde sichtbar<br />
+              für das, wofür du{" "}
+              <em className="italic" style={{ color: C.lavender }}>wirklich hier bist.</em>
             </h1>
           </Reveal>
         </div>
 
         <div className="relative z-10">
           <Reveal delay={160}>
-            <Rule className="max-w-xs mb-6" />
-            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
-              className="font-light leading-relaxed max-w-sm text-sm mb-4">
-              Du kannst Astrologie verstehen, aber kannst du Menschen wirklich begleiten?
-            </p>
-            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
-              className="font-light leading-relaxed max-w-sm text-sm mb-10">
-              In dieser Ausbildung lernst du, wie du astrologisches Wissen mit Nervensystem,
-              Emotionen und Coaching verbindest, sodass du Menschen nicht nur analysierst,
-              sondern sie wirklich durch Prozesse führen kannst.
+            <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+              className="font-light leading-[1.8] max-w-md text-[15px] mb-12">
+              Eine Ausbildung in psychologischer Astrologie, Coaching und
+              Nervensystemarbeit für Frauen, die Menschen begleiten,
+              Ergebnisse erzielen und ihr Soul Business aufbauen wollen.
             </p>
           </Reveal>
           <Reveal delay={240}>
-            <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <CTAButton large>Jetzt Ausbildung starten</CTAButton>
-              <p style={{ fontFamily: "var(--font-jost)", color: "#888888" }}
-                className="text-xs pt-4 sm:pt-3.5 font-light tracking-wide">
-                10 Module · 10 Monate · Online
-              </p>
-            </div>
+            <CTAButton large>Schreib AUSBILDUNG auf Instagram</CTAButton>
+            <p style={{ fontFamily: "var(--font-body)", color: C.taupe }}
+              className="text-[11px] mt-5 font-light tracking-wide">
+              10 Module &middot; 10 Monate &middot; Online &middot; Ausbildungsstart 22. August 2026
+            </p>
           </Reveal>
         </div>
       </div>
 
-      {/* RIGHT: hero photo — graded to match the cream/sand palette */}
+      {/* RIGHT: hero photo */}
       <div className="relative min-h-[60vh] md:min-h-screen">
-        <img src="/hero.jpg" alt="Miia Moon"
+        <img src="/hero.jpg" alt="Miia Moon, Psychologische Astrologie Coaching Ausbildung"
           className="absolute inset-0 w-full h-full object-cover object-top" />
       </div>
     </section>
   );
 }
 
-// ─── PAIN ─────────────────────────────────────────────────────────────────────
-function Pain() {
+// ─── RECOGNITION ─────────────────────────────────────────────────────────────
+function Recognition() {
   const points = [
-    "Du verstehst astrologisch schon viel, aber dir fehlt ein klarer roter Faden, damit du dich wirklich sicher fühlst in deiner Deutung.",
-    "Du hast so viel gelernt, aber wenn es darum geht, Menschen zu begleiten, kommen Zweifel hoch und du hältst dich zurück.",
-    "Du spürst, dass mehr in dir steckt, aber du gehst nicht wirklich los damit.",
-    "Du verstehst vieles im Kopf, aber dein eigenes Leben fühlt sich noch nicht danach an.",
-    "Du willst Menschen wirklich helfen und begleiten und nicht nur analysieren.",
+    "Du passt dich ständig an und stellst dich selbst hinten an.",
+    "Du hältst dich zurück, obwohl du weißt, dass mehr in dir steckt.",
+    "Du zweifelst an dir, sobald es darum geht, dich zu zeigen.",
+    "Du willst Menschen helfen, aber weißt nicht, wie du das professionell umsetzt.",
+    "Du sammelst Wissen, aber setzt es nicht um.",
+    "Du spürst, dass du für mehr gemacht bist.",
   ];
 
   return (
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#f0efed" }}>
-      <div className="max-w-6xl mx-auto">
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.bg }}>
+      <div className="max-w-4xl mx-auto">
         <Reveal>
-          <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-            className="text-4xl sm:text-5xl font-bold italic leading-tight mb-14">
-            Vielleicht erkennst du dich darin?
+          <Kicker>Erkennst du dich?</Kicker>
+          <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+            className="text-[2.2rem] sm:text-[2.8rem] md:text-[3.4rem] leading-[1.12] mb-16">
+            Vielleicht spürst du<br />
+            schon länger, dass{" "}
+            <em className="italic" style={{ color: C.lavender }}>mehr in dir steckt.</em>
           </h2>
         </Reveal>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {points.map((p, i) => (
-            <Reveal key={i} delay={i * 45}>
-              <div className="flex gap-4 items-start px-6 py-5"
-                style={{ background: "#f7f6f4", borderLeft: "2px solid #c8baa8" }}>
-                <div className="shrink-0 w-1.5 h-1.5 rounded-full mt-2" style={{ background: "#a89070" }} />
-                <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                  className="leading-relaxed font-light text-[15px]">
-                  {p}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── TRANSFORMATION ───────────────────────────────────────────────────────────
-function Transformation() {
-  const points = [
-    "Horoskope klar, tief und strukturiert deuten.",
-    "Menschen sicher begleiten, statt nur Wissen weiterzugeben.",
-    "Bewusster mit inneren Blockaden umgehen und neue Wege eröffnen.",
-    "Sichtbar werden mit deinem Soul Business und authentisch deine Stimme teilen.",
-  ];
-
-  return (
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#eaecee" }}>
-      <div className="max-w-6xl mx-auto">
-        <Reveal>
-          <div className="mb-16 max-w-2xl">
-            <Kicker>Was möglich wird</Kicker>
-            <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-4xl sm:text-5xl font-bold italic leading-tight">
-              Stell dir vor,<br />
-              <em className="not-italic font-light">du kannst…</em>
-            </h2>
-          </div>
-        </Reveal>
-
-        <div className="grid sm:grid-cols-2 gap-4">
-          {points.map((p, i) => (
-            <Reveal key={i} delay={i * 60} from={i % 2 === 0 ? "left" : "right"}>
-              <div className="px-7 py-6 flex gap-4 items-start"
-                style={{ background: "#f5f4f2" }}>
-                <div className="shrink-0 w-1.5 h-1.5 rounded-full mt-2" style={{ background: "#a89070" }} />
-                <p style={{ fontFamily: "var(--font-jost)", color: "#2e2e2e" }}
-                  className="font-light leading-snug text-[15px]">
+            <Reveal key={i} delay={i * 50}>
+              <div className="flex gap-5 items-center py-5 px-6"
+                style={{ background: C.cream, borderRadius: 0 }}>
+                <div className="shrink-0 w-[6px] h-[6px] rounded-full" style={{ background: C.lavender }} />
+                <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+                  className="font-light text-[15px]">
                   {p}
                 </p>
               </div>
@@ -274,652 +230,88 @@ function Transformation() {
           ))}
         </div>
 
-        <Reveal delay={400}>
-          <div className="mt-16">
-            <CTAButton large>Ich will das lernen</CTAButton>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-// ─── WHY DIFFERENT ────────────────────────────────────────────────────────────
-function WhyDifferent() {
-  return (
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#f5f4f2" }}>
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-[1fr_2fr] gap-16 items-start">
-          <Reveal from="left">
-            <div className="md:sticky md:top-32">
-              <Kicker>Der Unterschied</Kicker>
-              <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-                className="text-4xl sm:text-5xl font-bold italic leading-tight">
-                Warum diese<br />
-                <span className="not-italic font-light">Ausbildung<br />anders ist</span>
-              </h2>
-              <div className="w-8 h-px mt-6" style={{ background: "#a89070" }} />
-            </div>
-          </Reveal>
-
-          <Reveal from="right" delay={100}>
-            <div className="space-y-6 pt-4 md:pt-14">
-              {[
-                "Die meisten Ausbildungen bringen dir bei, Dinge zu verstehen.",
-                "Aber Verstehen allein verändert noch nichts.",
-                "Viele Menschen wissen unglaublich viel über sich und bleiben trotzdem an denselben Punkten hängen.",
-                "Hier geht es nicht nur um Wissen.",
-                "Du lernst, wie du Astrologie mit emotionaler und körperlicher Wahrnehmung verbindest und wie du Menschen in ihren Prozessen wirklich begleiten kannst.",
-                "Es geht nicht nur darum, Zusammenhänge zu erkennen, sondern darum, wie daraus echte Veränderung entstehen kann.",
-              ].map((text, i) => (
-                <Reveal key={i} delay={i * 60}>
-                  <p style={{ fontFamily: "var(--font-jost)", color: i === 0 || i === 3 ? "#2e2e2e" : "#555555",
-                    fontWeight: i === 0 || i === 3 ? 500 : 300 }}
-                    className={`leading-relaxed text-[15px] ${i === 1 || i === 3 ? "text-base" : ""}`}>
-                    {text}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── BRIDGE: sky mist → dark ──────────────────────────────────────────────────
-function BridgeToDark() {
-  return (
-    <div style={{ height: 120, background: "linear-gradient(to bottom, #f5f4f2, #28201a)" }} />
-  );
-}
-
-// ─── BRIDGE: dark → stone ──────────────────────────────────────────────────────
-function BridgeToLight() {
-  return (
-    <div style={{ height: 120, background: "linear-gradient(to bottom, #28201a, #e0d8cc)" }} />
-  );
-}
-
-// ─── OFFER ────────────────────────────────────────────────────────────────────
-function Offer() {
-  return (
-    <section className="relative overflow-hidden" id="ausbildung">
-      <div className="grid md:grid-cols-2">
-        {/* Dark panel */}
-        <div className="px-8 sm:px-14 py-24 md:py-36 flex flex-col justify-center"
-          style={{ background: "#28201a" }}>
-          <Reveal from="left">
-            <Kicker onDark>Das Angebot</Kicker>
-            <h2 style={{ fontFamily: "var(--font-playfair)", color: "#f4f0e8" }}
-              className="text-3xl sm:text-4xl md:text-5xl font-bold italic leading-tight mb-8">
-              Ausbildung in<br />
-              <span className="not-italic font-light" style={{ color: "#c4b090" }}>
-                Psychologischer<br />Astrologie & Coaching
-              </span>
-            </h2>
-            <div className="h-px max-w-[3rem] mb-8" style={{ background: "#a89070" }} />
-            <p style={{ fontFamily: "var(--font-jost)", color: "#9a8c7c" }}
-              className="font-light text-sm leading-loose tracking-wide mb-10">
-              10 Monate · 10 Module · Online<br />
-              Monatliche Live-Calls · Live-Samstage
-            </p>
-            <CTAButton light large>Jetzt starten</CTAButton>
-          </Reveal>
-        </div>
-
-        {/* Sand panel — matches beach sand in photos */}
-        <div className="px-8 sm:px-14 py-24 md:py-36 flex flex-col justify-center"
-          style={{ background: "linear-gradient(135deg, #d8cbb4, #e0d8cc)" }}>
-          <Reveal from="right">
-            <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-xl font-semibold italic mb-4">
-              Das Herzstück sind die Live Calls.
-            </p>
-            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
-              className="font-light text-[15px] leading-relaxed mb-8">
-              Ein Samstag im Monat, an dem du lernst, wie du das Gelernte in der Praxis anwendest.
-            </p>
-            <div className="space-y-5">
-              {[
-                "Du lernst, Horoskope tiefer zu verstehen und einzuordnen.",
-                "Du arbeitest mit deinem eigenen Chart und beginnst, es wirklich zu integrieren.",
-                "Du bekommst Raum, erste Begleitungen zu üben und Sicherheit in deiner Rolle zu entwickeln.",
-              ].map((item, i) => (
-                <div key={i} className="flex gap-4 items-start">
-                  <span className="w-4 h-px mt-2.5 shrink-0" style={{ background: "#a89070" }} />
-                  <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                    className="font-light text-[15px] leading-relaxed">
-                    {item}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── METHOD ───────────────────────────────────────────────────────────────────
-function Method() {
-  const pillars = [
-    { icon: "☽", label: "Psychologische\nAstrologie" },
-    { icon: "◯", label: "Nervensystem-\narbeit" },
-    { icon: "◇", label: "Coaching" },
-    { icon: "✦", label: "Verkörperte\nUmsetzung" },
-  ];
-
-  return (
-    <section className="overflow-hidden"
-      style={{ background: "linear-gradient(to bottom, #e8e4da, #ece6da)" }}>
-      <div className="grid md:grid-cols-2">
-
-        {/* LEFT: photo — graded to match warm stone/sand palette */}
-        <Reveal from="left">
-          <div className="relative aspect-[3/4] md:aspect-auto md:h-full min-h-[500px]">
-            <img src="/method.jpg" alt="Miia Moon"
-              className="absolute inset-0 w-full h-full object-cover object-top" />
-          </div>
-        </Reveal>
-
-        {/* RIGHT: content */}
-        <div className="px-8 sm:px-14 py-24 md:py-36 flex flex-col justify-center">
-          <Reveal from="right">
-            <Kicker>Der Ansatz</Kicker>
-            <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-4xl sm:text-5xl font-bold italic leading-tight mb-10">
-              Astrologie trifft<br />
-              <span className="not-italic font-light">Nervensystem &<br />echte Umsetzung</span>
-            </h2>
-          </Reveal>
-
-          <div className="space-y-6 mb-12">
-            {[
-              "Du lernst bewusster mit Angst, Selbstzweifeln und inneren Mustern umzugehen, anstatt nur Wissen anzusammeln.",
-              "Du begleitest Menschen durch echte Prozesse, die mehr Ergebnisse und Verkörperung ermöglichen.",
-              "Astrologie wird nicht nur bewusst machend, sondern praktisch, regulierend und umsetzbar.",
-            ].map((text, i) => (
-              <Reveal key={i} delay={i * 70}>
-                <div className="flex gap-5 items-start">
-                  <div className="shrink-0 w-4 h-px mt-3" style={{ background: "#a89070" }} />
-                  <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                    className="font-light leading-relaxed text-[15px]">
-                    {text}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal delay={300}>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8"
-              style={{ borderTop: "1px solid #c8baa8" }}>
-              {pillars.map((p, i) => (
-                <div key={i} className="flex flex-col items-center gap-2 text-center">
-                  <div className="w-12 h-12 rounded-full flex items-center justify-center"
-                    style={{ background: "#28201a" }}>
-                    <span className="text-base" style={{ color: "#c4b090" }}>{p.icon}</span>
-                  </div>
-                  <p style={{ fontFamily: "var(--font-jost)", color: "#7a6858" }}
-                    className="text-[10px] leading-snug font-light tracking-wide whitespace-pre-line">
-                    {p.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── MODULES ──────────────────────────────────────────────────────────────────
-function Modules() {
-  const modules = [
-    { num: "01", title: "Psychologische Astrologie wirklich verstehen", sub: "Klare Deutung von Geburtshoroskopen" },
-    { num: "02", title: "Emotionen & Identität verkörpern", sub: "Dein inneres System verstehen" },
-    { num: "03", title: "Kommunikation & Sichtbarkeit", sub: "Deine Stimme finden & dich zeigen" },
-    { num: "04", title: "Selbstwert, Geld & Beziehungen", sub: "Muster erkennen & verändern" },
-    { num: "05", title: "Ängste & Intuition", sub: "Sicherheit im Unbekannten entwickeln" },
-    { num: "06", title: "Blockaden lösen", sub: "Dein inneres Drehbuch verändern" },
-    { num: "07", title: "Wachstum & Ausrichtung", sub: "Vertrauen & Richtung finden" },
-    { num: "08", title: "Transite & Lebensphasen", sub: "Deine Lebensphasen verstehen" },
-    { num: "09", title: "Praxis: Readings & Coaching", sub: "Echte Begleitung von Klienten lernen" },
-    { num: "10", title: "Dein Soul Business", sub: "Sichtbar werden & losgehen" },
-  ];
-
-  return (
-    <section className="py-24 md:py-36 px-6 sm:px-10" id="module"
-      style={{ background: "#28201a" }}>
-      <div className="max-w-6xl mx-auto">
-        <Reveal>
-          <div className="flex items-end justify-between mb-14 pb-8"
-            style={{ borderBottom: "1px solid #38301e" }}>
-            <div>
-              <Kicker onDark>Curriculum</Kicker>
-              <h2 style={{ fontFamily: "var(--font-playfair)", color: "#ece6da" }}
-                className="text-4xl sm:text-5xl font-bold italic leading-tight">
-                Die<br />
-                <span className="not-italic font-light" style={{ color: "#c4b090" }}>10 Module</span>
-              </h2>
-            </div>
-            <span style={{ fontFamily: "var(--font-playfair)", color: "rgba(244,240,232,0.04)" }}
-              className="text-[6rem] font-bold italic leading-none select-none hidden sm:block">
-              10
-            </span>
-          </div>
-        </Reveal>
-
-        <div className="grid md:grid-cols-2 gap-x-16">
-          <div>
-            {modules.slice(0, 5).map((mod, i) => (
-              <Reveal key={i} delay={i * 40} from="left">
-                <div className="flex gap-5 items-start py-5"
-                  style={{ borderBottom: "1px solid #38301e" }}>
-                  <span style={{ fontFamily: "var(--font-playfair)", color: "#a89070" }}
-                    className="shrink-0 text-xs font-light italic pt-1 w-7">
-                    {mod.num}
-                  </span>
-                  <div>
-                    <p style={{ fontFamily: "var(--font-jost)", color: "#e0d8cc" }}
-                      className="font-medium text-sm">
-                      {mod.title}
-                    </p>
-                    <p style={{ fontFamily: "var(--font-jost)", color: "#7a6858" }}
-                      className="font-light text-xs mt-0.5">
-                      {mod.sub}
-                    </p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <div>
-            {modules.slice(5).map((mod, i) => (
-              <Reveal key={i + 5} delay={(i + 5) * 40} from="right">
-                <div className="flex gap-5 items-start py-5"
-                  style={{ borderBottom: "1px solid #38301e" }}>
-                  <span style={{ fontFamily: "var(--font-playfair)", color: "#a89070" }}
-                    className="shrink-0 text-xs font-light italic pt-1 w-7">
-                    {mod.num}
-                  </span>
-                  <div>
-                    <p style={{ fontFamily: "var(--font-jost)", color: "#e0d8cc" }}
-                      className="font-medium text-sm">
-                      {mod.title}
-                    </p>
-                    <p style={{ fontFamily: "var(--font-jost)", color: "#7a6858" }}
-                      className="font-light text-xs mt-0.5">
-                      {mod.sub}
-                    </p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── BUSINESS ─────────────────────────────────────────────────────────────────
-function Business() {
-  const items = [
-    "Du bringst dein Wissen so auf den Punkt, dass Menschen sofort verstehen, warum sie zu dir kommen sollten.",
-    "Du entwickelst eine Personal Brand, die sich stimmig anfühlt.",
-    "Du wirst sichtbarer mit dem, was du kannst.",
-    "Du strukturierst deine Angebote klarer.",
-    "Du verstehst Verkauf und Sichtbarkeit nicht nur strategisch, sondern auch nervensystemisch.",
-    "Du lernst, das, was du in Menschen siehst, so in Worte zu fassen, dass sie sich wirklich erkannt fühlen.",
-  ];
-
-  return (
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#f0efed" }}>
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-16 items-start">
-          <Reveal from="left">
-            <Kicker>Soul Business</Kicker>
-            <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-4xl sm:text-5xl font-bold italic leading-tight">
-              Echte<br />
-              <span className="not-italic font-light">Umsetzung.</span>
-            </h2>
-            <div className="w-8 h-px mt-6" style={{ background: "#a89070" }} />
-          </Reveal>
-
-          <Reveal from="right" delay={100}>
-            <div className="pt-4 md:pt-14">
-              {items.map((item, i) => (
-                <div key={i} className="flex gap-4 items-center py-4"
-                  style={{ borderBottom: "1px solid #c8baa8" }}>
-                  <span className="w-3 h-px shrink-0" style={{ background: "#a89070" }} />
-                  <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                    className="font-light text-[15px]">
-                    {item}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── STORY ────────────────────────────────────────────────────────────────────
-function Story() {
-  return (
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#f0efed" }}>
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
-
-          {/* LEFT: photo — graded to stone/earth tones */}
-          <Reveal from="left">
-            <div className="relative aspect-[3/4] w-full overflow-hidden">
-              <img src="/story.jpg" alt="Miia Moon"
-                className="absolute inset-0 w-full h-full object-cover object-center" />
-            </div>
-          </Reveal>
-
-          {/* RIGHT: text */}
-          <Reveal from="right" delay={100}>
-            <div className="space-y-8">
-              <div>
-                <Kicker>Über Miia</Kicker>
-                <blockquote style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-                  className="text-2xl sm:text-3xl font-light italic leading-snug mb-6">
-                  „Ein Raum, in dem Astrologie nicht bei Erkenntnis aufhört, sondern dort beginnt, wo echte Veränderung möglich wird."
-                </blockquote>
-                <div className="w-10 h-px" style={{ background: "#a89070" }} />
-              </div>
-
-              <div className="space-y-4">
-                <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                  className="font-light leading-relaxed text-[15px]">
-                  Ich habe selbst über Jahre viele Ausbildungen gemacht und lange nur verstanden, indem ich eine Ausbildung nach der nächsten gemacht habe, ohne dass sich wirklich etwas verändert hat.
-                </p>
-                <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                  className="font-light leading-relaxed text-[15px]">
-                  Ich habe mich zurückgehalten, gezweifelt und gemerkt, wie frustrierend es ist, wenn Wissen allein nicht reicht.
-                </p>
-                <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                  className="font-light leading-relaxed text-[15px]">
-                  Erst als ich angefangen habe, Astrologie mit Nervensystem, Emotionen und echter Begleitung zu verbinden, habe ich Ergebnisse in meinem Leben gesehen.
-                </p>
-                <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-                  className="text-base font-semibold italic leading-snug">
-                  <span style={{ borderLeft: "2px solid #a89070", paddingLeft: "1rem", display: "block" }}>
-                    Heute verbinde ich genau das, damit aus Wissen echte Umsetzung & Verkörperung entstehen kann.
-                  </span>
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── TESTIMONIALS ─────────────────────────────────────────────────────────────
-function Testimonials() {
-  const quotes = [
-    { text: "Ich habe mich noch nie so verstanden gefühlt." },
-    { text: "Deine Readings gehen tiefer als alles, was ich bisher erlebt habe." },
-    { text: "Ich hatte so viele Aha-Momente, das hat wirklich etwas in mir verändert." },
-  ];
-
-  return (
-    // Sky mist background — pastel blue-grey from beach horizon photos
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#e8edf0" }}>
-      <div className="max-w-6xl mx-auto">
-        <Reveal>
-          <Kicker>Was meine Arbeit bei anderen bewegt</Kicker>
-          <div className="w-8 h-px mb-16" style={{ background: "#a89070" }} />
-        </Reveal>
-
-        <div className="grid sm:grid-cols-3 gap-12 mt-4">
-          {quotes.map((q, i) => (
-            <Reveal key={i} delay={i * 100}>
-              <div className="flex flex-col gap-6 pt-10" style={{ borderTop: "1px solid #8a9ea8" }}>
-                <span style={{ fontFamily: "var(--font-playfair)", color: "#a89070" }}
-                  className="block text-6xl font-light leading-none italic">
-                  "
-                </span>
-                <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-                  className="text-lg font-light italic leading-relaxed">
-                  {q.text}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── LEAD MAGNET ──────────────────────────────────────────────────────────────
-const RESOURCE_NAME = "Free Starter Guide";
-
-function LeadMagnet() {
-  const [firstName, setFirstName] = useState("");
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("Something went wrong. Please try again.");
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, email }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error ?? "Something went wrong. Please try again.");
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-    } catch {
-      setErrorMsg("Something went wrong. Please try again.");
-      setStatus("error");
-    }
-  }
-
-  const inputStyle: React.CSSProperties = {
-    fontFamily: "var(--font-jost)",
-    background: "transparent",
-    border: "1px solid #3e3020",
-    color: "#f4f0e8",
-    padding: "14px 20px",
-    fontSize: "13px",
-    fontWeight: 300,
-    letterSpacing: "0.04em",
-    outline: "none",
-    width: "100%",
-  };
-
-  return (
-    <section className="py-24 md:py-36 px-6 sm:px-10" id="guide"
-      style={{ background: "#28201a" }}>
-      <div className="max-w-xl mx-auto text-center">
-        <Reveal>
-          <Kicker onDark>Kostenloser Guide</Kicker>
-          <h2 style={{ fontFamily: "var(--font-playfair)", color: "#f4f0e8" }}
-            className="text-3xl sm:text-4xl font-bold italic leading-tight mb-6">
-            Werde magnetisch für das Leben,{" "}
-            <span className="not-italic font-light" style={{ color: "#c4b090" }}>
-              das du dir wünschst.
-            </span>
-          </h2>
-          <div className="h-px max-w-[3rem] mx-auto mb-8" style={{ background: "#a89070" }} />
-          <p style={{ fontFamily: "var(--font-jost)", color: "#9a8c7c" }}
-            className="font-light text-sm leading-loose mb-12">
-            Dieser Guide zeigt dir, wie deine Big 3 deine Ausstrahlung, Anziehung und Manifestationskraft
-            beeinflussen. Du lernst, wie du aus Druck, Zweifel und Selbstsabotage aussteigst und in eine
-            Energie kommst, die Dinge wirklich zu dir zieht.
+        <Reveal delay={350}>
+          <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+            className="text-xl sm:text-2xl italic leading-relaxed mt-16">
+            Dann ist mit dir nichts falsch.{" "}
+            <span style={{ color: C.lavender }}>Du hast nur nie gelernt, wie dein Nervensystem, deine Muster und deine Energie tatsächlich zusammenwirken.</span>
           </p>
         </Reveal>
-
-        <Reveal delay={150}>
-          {status === "success" ? (
-            <div className="py-10" style={{ border: "1px solid #3e3020" }}>
-              <p style={{ fontFamily: "var(--font-playfair)", color: "#c4b090" }}
-                className="text-lg font-light italic leading-snug">
-                Check your inbox!<br />
-                <span style={{ color: "#9a8c7c" }} className="text-base">
-                  Your {RESOURCE_NAME} is on its way.
-                </span>
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <input
-                type="text"
-                placeholder="Vorname"
-                required
-                value={firstName}
-                onChange={e => setFirstName(e.target.value)}
-                style={inputStyle}
-              />
-              <input
-                type="email"
-                placeholder="E-Mail"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                style={inputStyle}
-              />
-              <button
-                type="submit"
-                disabled={status === "loading"}
-                className="w-full border tracking-[0.18em] uppercase font-medium transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-3 py-4 text-[10px]"
-                style={{
-                  fontFamily: "var(--font-jost)",
-                  borderColor: "#d4c8b0",
-                  color: "#d4c8b0",
-                  marginTop: "4px",
-                }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.background = "rgba(212,200,176,0.1)";
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.background = "transparent";
-                }}
-              >
-                {status === "loading" ? (
-                  <span className="w-4 h-4 border border-current border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  `Get My Free ${RESOURCE_NAME}`
-                )}
-              </button>
-
-              {status === "error" && (
-                <p style={{ fontFamily: "var(--font-jost)", color: "#b88878" }}
-                  className="text-xs font-light mt-1">
-                  {errorMsg}
-                </p>
-              )}
-            </form>
-          )}
-        </Reveal>
       </div>
     </section>
   );
 }
 
-// ─── PRICING ──────────────────────────────────────────────────────────────────
-function Pricing() {
+// ─── TRANSFORMATION: Before / After ─────────────────────────────────────────
+function TransformationSplit() {
+  const before = [
+    "Ständiges Zweifeln an dir selbst",
+    "Angst, sichtbar zu werden",
+    "Sich anpassen, um zu gefallen",
+    "Wissen sammeln, aber nicht umsetzen",
+    "Sich zurückhalten mit der eigenen Stimme",
+    "Nicht wissen, wie man andere begleitet",
+  ];
+
+  const after = [
+    "Vertrauen in die eigene Stimme und Intuition",
+    "Sichtbar werden mit dem, was du kannst",
+    "Menschen sicher und tief begleiten",
+    "Dein Soul Business aufbauen",
+    "Deine Personal Brand leben",
+    "Deine Vision verwirklichen",
+  ];
+
   return (
-    <section className="py-24 md:py-36 px-6 sm:px-10" id="anmeldung"
-      style={{ background: "linear-gradient(to bottom, #e8edf0, #f5f4f2)" }}>
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.cream }}>
       <div className="max-w-6xl mx-auto">
         <Reveal>
-          <Kicker>Investment</Kicker>
-          <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-            className="text-4xl sm:text-5xl font-bold italic leading-tight mb-4">
-            Deine Investition
-          </h2>
-          <Rule className="max-w-xs mb-10" />
-          <div className="max-w-xl mb-14 space-y-2">
-            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
-              className="font-light leading-relaxed text-[15px]">
-              Diese Ausbildung ist für dich, wenn du nicht einfach nur noch mehr lernen willst.
-            </p>
-            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
-              className="font-light leading-relaxed text-[15px]">
-              Sondern wenn du spürst, dass dein Wissen Tiefe hat, aber noch keine klare Form.
-            </p>
-            <p style={{ fontFamily: "var(--font-jost)", color: "#555555" }}
-              className="font-light leading-relaxed text-[15px]">
-              Und wenn du bereit bist, dich selbst in diesem Prozess mitzunehmen und wirklich loszugehen.
-            </p>
+          <div className="text-center mb-20">
+            <Kicker>Die Transformation</Kicker>
+            <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-[2.2rem] sm:text-[2.8rem] md:text-[3.4rem] leading-[1.12]">
+              Das verändert sich.
+            </h2>
           </div>
         </Reveal>
 
-        <div className="grid md:grid-cols-[1.2fr_1fr] gap-10 items-start">
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* BEFORE */}
           <Reveal from="left">
-            <div className="p-10 sm:p-14" style={{ background: "#28201a" }}>
-              <p style={{ fontFamily: "var(--font-jost)", color: "#a89070" }}
-                className="text-[10px] tracking-[0.25em] uppercase mb-8">
-                Einstieg noch möglich
+            <div className="p-10 sm:p-12 h-full" style={{ background: C.bg }}>
+              <p style={{ fontFamily: "var(--font-body)", color: C.taupe, fontWeight: 500 }}
+                className="text-[10px] tracking-[0.3em] uppercase mb-10">
+                Vor der Ausbildung
               </p>
-              <span style={{ fontFamily: "var(--font-playfair)", color: "#f4f0e8" }}
-                className="block text-6xl sm:text-7xl font-light mb-2">
-                2.250 €
-              </span>
-              <p style={{ fontFamily: "var(--font-jost)", color: "#7a6858" }}
-                className="text-sm font-light mb-10">
-                Einmalzahlung
-              </p>
-              <CTAButton light large>Jetzt Ausbildung starten</CTAButton>
-              <p style={{ fontFamily: "var(--font-jost)", color: "#8a7868" }}
-                className="mt-5 text-[11px] font-light">
-                Lebenslanger Zugriff · Alle Calls aufgezeichnet
-              </p>
+              <div className="space-y-5">
+                {before.map((item, i) => (
+                  <div key={i} className="flex gap-4 items-start">
+                    <span className="shrink-0 mt-[7px] w-[5px] h-[1px]" style={{ background: C.taupe }} />
+                    <p style={{ fontFamily: "var(--font-body)", color: C.muted }}
+                      className="font-light text-[14px] leading-relaxed">
+                      {item}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </Reveal>
 
+          {/* AFTER */}
           <Reveal from="right" delay={100}>
-            <div className="space-y-4">
-              {[
-                { label: "3 Raten", price: "3 × 784 €" },
-                { label: "6 Raten", price: "6 × 408 €" },
-              ].map((opt, i) => (
-                <div key={i} className="p-7" style={{ border: "1px solid #c8baa8" }}>
-                  <p style={{ fontFamily: "var(--font-jost)", color: "#a89070" }}
-                    className="text-[10px] tracking-[0.25em] uppercase mb-2">
-                    {opt.label}
-                  </p>
-                  <p style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-                    className="text-2xl font-light">
-                    {opt.price}
-                  </p>
-                </div>
-              ))}
-
-              <div className="pt-4 space-y-2">
-                {["Lebenslanger Zugriff", "Alle Live-Calls aufgezeichnet", "Einstieg aktuell noch möglich"].map((feat, i) => (
-                  <div key={i} className="flex gap-3 items-center">
-                    <div className="w-3 h-px shrink-0" style={{ background: "#a89070" }} />
-                    <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                      className="text-[13px] font-light">
-                      {feat}
+            <div className="p-10 sm:p-12 h-full" style={{ background: C.dark }}>
+              <p style={{ fontFamily: "var(--font-body)", color: C.lavender, fontWeight: 500 }}
+                className="text-[10px] tracking-[0.3em] uppercase mb-10">
+                Nach der Ausbildung
+              </p>
+              <div className="space-y-5">
+                {after.map((item, i) => (
+                  <div key={i} className="flex gap-4 items-start">
+                    <span className="shrink-0 mt-[7px] w-[5px] h-[1px]" style={{ background: C.lavender }} />
+                    <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.8)" }}
+                      className="font-light text-[14px] leading-relaxed">
+                      {item}
                     </p>
                   </div>
                 ))}
@@ -928,10 +320,128 @@ function Pricing() {
           </Reveal>
         </div>
 
-        <Reveal delay={200}>
-          <p style={{ fontFamily: "var(--font-jost)", color: "#9a9080" }}
-            className="text-[11px] font-light leading-relaxed mt-14 max-w-xl">
-            Hinweis: Diese Ausbildung dient der persönlichen und beruflichen Weiterbildung. Sie ersetzt keine medizinische oder psychotherapeutische Behandlung und es werden keine Heilversprechen gegeben.
+        <Reveal delay={250}>
+          <div className="text-center mt-14">
+            <CTAButton large>Schreib AUSBILDUNG auf Instagram</CTAButton>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+// ─── TESTIMONIALS ────────────────────────────────────────────────────────────
+function Testimonials() {
+  const quotes = [
+    {
+      text: "Du hast mir geholfen, den Kern des Anteils in mir zu erkennen, der Angst hatte, sichtbar zu sein. In den letzten Wochen fühle ich mich deutlich sicherer darin, mich zu zeigen und meine Mission zu teilen. Danke, dass du mich dabei unterstützt hast, meine Vision wirklich zu verkörpern.",
+      name: "Stasha",
+      context: "Nach 1 Monat PACA",
+    },
+    {
+      text: "Je mehr ich auf mich höre, meinen Gefühlen Raum gebe und mich authentisch zeige, desto lebendiger und freier fühle ich mich. Der Widerstand, mich anzupassen oder es allen recht zu machen, ist zwar manchmal noch da, aber er wird leiser. Es fühlt sich unglaublich heilsam an.",
+      name: "Sonja",
+      context: "Nach 2 Monaten PACA",
+    },
+    {
+      text: "Mir ist bewusst geworden, wie krass ich mich selbst limitiere und Angst vor meiner Größe hatte. Ich habe einen mutigen Schritt in meiner Selbstständigkeit gemacht und die Angst dahinter transformieren können. Jetzt habe ich richtig Lust, das groß aufzuziehen und zu sehen, wie gut etwas werden darf.",
+      name: "Aylin",
+      context: "Nach 3 Monaten PACA",
+    },
+  ];
+
+  return (
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.bg }}>
+      <div className="max-w-5xl mx-auto">
+        <Reveal>
+          <div className="text-center mb-20">
+            <Kicker>Stimmen aus der Ausbildung</Kicker>
+            <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-[2.2rem] sm:text-[2.8rem] md:text-[3.4rem] leading-[1.12]">
+              Echte Stimmen,{" "}
+              <em className="italic" style={{ color: C.lavender }}>echte Veränderungen.</em>
+            </h2>
+          </div>
+        </Reveal>
+
+        <div className="grid sm:grid-cols-3 gap-6">
+          {quotes.map((q, i) => (
+            <Reveal key={i} delay={i * 80}>
+              <div className="p-8 sm:p-10 h-full flex flex-col justify-between"
+                style={{ background: C.cream }}>
+                <div>
+                  <span style={{ fontFamily: "var(--font-heading)", color: C.lavender }}
+                    className="block text-4xl leading-none italic mb-5">
+                    &ldquo;
+                  </span>
+                  <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+                    className="text-[17px] italic leading-relaxed">
+                    {q.text}
+                  </p>
+                </div>
+                <p style={{ fontFamily: "var(--font-body)", color: C.taupe }}
+                  className="text-[11px] tracking-[0.15em] uppercase mt-8 font-medium">
+                  {q.name}, {q.context}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── SOUL BUSINESS ───────────────────────────────────────────────────────────
+function SoulBusiness() {
+  const lines = [
+    "Endlich aufzuhören, auf dein Leben zu warten.",
+    "Dir etwas Eigenes aufzubauen.",
+    "Mit Menschen zu arbeiten, die du wirklich magst.",
+    "Deine Stimme zu benutzen.",
+    "Deinen Ideen zu vertrauen.",
+  ];
+
+  return (
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.cream }}>
+      <div className="max-w-3xl mx-auto">
+        <Reveal>
+          <Kicker>Mehr als eine Ausbildung</Kicker>
+          <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+            className="text-[2.2rem] sm:text-[2.8rem] md:text-[3.4rem] leading-[1.12] mb-10">
+            Vielleicht geht es dir gar nicht darum,{" "}
+            <em className="italic" style={{ color: C.lavender }}>Astrologie zu lernen.</em>
+          </h2>
+          <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+            className="text-xl sm:text-2xl italic leading-relaxed mb-12">
+            Vielleicht geht es dir darum,
+          </p>
+        </Reveal>
+
+        <div className="space-y-3 mb-14">
+          {lines.map((line, i) => (
+            <Reveal key={i} delay={i * 50}>
+              <div className="flex gap-5 items-center py-4 px-6"
+                style={{ background: C.bg }}>
+                <div className="shrink-0 w-[6px] h-[6px] rounded-full" style={{ background: C.lavender }} />
+                <p style={{ fontFamily: "var(--font-body)", color: C.dark }}
+                  className="font-light text-[15px]">
+                  {line}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={300}>
+          <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+            className="text-xl sm:text-2xl italic leading-relaxed">
+            Und morgens aufzuwachen mit dem Gefühl:{" "}
+            <span style={{ color: C.lavender }}>
+              Geil, mein Leben fühlt sich so nach mir an.
+            </span>
           </p>
         </Reveal>
       </div>
@@ -939,52 +449,186 @@ function Pricing() {
   );
 }
 
-// ─── FAQ ──────────────────────────────────────────────────────────────────────
-function FAQ() {
-  const [open, setOpen] = useState<number | null>(null);
-  const items = [
-    { q: "Brauche ich Vorkenntnisse?", a: "Nein. Die Ausbildung ist so aufgebaut, dass du ohne Vorkenntnisse einsteigen kannst. Wissen wird von Grund auf vermittelt, immer verbunden mit Praxis und innerer Arbeit." },
-    { q: "Wie lange habe ich Zugriff?", a: "Du hast lebenslangen Zugriff auf alle Materialien und Aufzeichnungen." },
-    { q: "Was ist mit den Live Calls?", a: "Alle Live-Calls und Live-Samstage werden aufgezeichnet und stehen dir dauerhaft zur Verfügung." },
-    { q: "Kann ich noch einsteigen?", a: "Ja, aktuell ist ein Einstieg noch möglich. Wir sind in den ersten Modulen und du wirst sanft eingeführt." },
+// ─── WHY THIS COMBINATION ────────────────────────────────────────────────────
+function WhyMethod() {
+  const pillars = [
+    {
+      num: "01",
+      title: "Psychologische Astrologie",
+      desc: "Verstehe die tiefsten Muster, Blockaden und Potenziale. Nicht oberflächlich. So, dass es wirklich etwas auslöst.",
+    },
+    {
+      num: "02",
+      title: "Nervensystemarbeit",
+      desc: "Verstehen reicht nicht. Veränderung passiert im Körper. Du lernst, dein Nervensystem zu regulieren und andere dabei zu begleiten.",
+    },
+    {
+      num: "03",
+      title: "Coaching",
+      desc: "Nicht nur analysieren. Menschen sicher durch Prozesse führen. Mit Struktur, Klarheit und echtem Handwerk.",
+    },
+    {
+      num: "04",
+      title: "Verkörperung",
+      desc: "Wissen, das nicht gelebt wird, verändert nichts. Hier integrierst du alles in dein Leben und dein Business.",
+    },
   ];
 
   return (
-    <section className="py-24 md:py-36 px-6 sm:px-10"
-      style={{ background: "#f0efed" }}>
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-[1fr_2fr] gap-16">
-          <Reveal from="left">
-            <Kicker>Häufige Fragen</Kicker>
-            <h2 style={{ fontFamily: "var(--font-playfair)", color: "#2e2e2e" }}
-              className="text-4xl font-bold italic">
-              FAQ
+    <section className="overflow-hidden">
+      <div className="grid md:grid-cols-2">
+        {/* LEFT: photo */}
+        <Reveal from="left">
+          <div className="relative aspect-[3/4] md:aspect-auto md:h-full min-h-[500px]">
+            <img src="/method.jpg" alt="Miia Moon Coaching Ausbildung"
+              className="absolute inset-0 w-full h-full object-cover object-top" />
+          </div>
+        </Reveal>
+
+        {/* RIGHT */}
+        <div className="px-8 sm:px-16 py-28 md:py-40 flex flex-col justify-center"
+          style={{ background: C.bg }}>
+          <Reveal from="right">
+            <Kicker>Warum diese Kombination</Kicker>
+            <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-[2.2rem] sm:text-[2.8rem] leading-[1.12] mb-12">
+              Vier Säulen.{" "}
+              <em className="italic" style={{ color: C.lavender }}>Eine Transformation.</em>
             </h2>
           </Reveal>
 
-          <Reveal delay={100}>
-            <div>
-              {items.map((item, i) => (
-                <div key={i} style={{ borderBottom: "1px solid #c8baa8" }}>
-                  <button onClick={() => setOpen(open === i ? null : i)}
-                    className="w-full flex justify-between items-center py-6 text-left cursor-pointer">
-                    <span style={{ fontFamily: "var(--font-jost)", color: "#2e2e2e" }}
-                      className="font-medium text-sm pr-8">
-                      {item.q}
-                    </span>
-                    <span style={{ fontFamily: "var(--font-playfair)", color: "#a89070" }}
-                      className="shrink-0 text-xl font-light">
-                      {open === i ? "−" : "+"}
-                    </span>
-                  </button>
-                  {open === i && (
-                    <p style={{ fontFamily: "var(--font-jost)", color: "#444444" }}
-                      className="pb-6 font-light leading-relaxed text-sm">
-                      {item.a}
+          <div className="space-y-10">
+            {pillars.map((p, i) => (
+              <Reveal key={i} delay={i * 70}>
+                <div className="flex gap-6 items-start">
+                  <span style={{ fontFamily: "var(--font-heading)", color: C.lavender }}
+                    className="shrink-0 text-sm italic pt-0.5 w-8">
+                    {p.num}
+                  </span>
+                  <div>
+                    <p style={{ fontFamily: "var(--font-body)", color: C.dark }}
+                      className="font-medium text-[14px] mb-1 tracking-wide">
+                      {p.title}
                     </p>
-                  )}
+                    <p style={{ fontFamily: "var(--font-body)", color: C.muted }}
+                      className="font-light text-[14px] leading-[1.7]">
+                      {p.desc}
+                    </p>
+                  </div>
                 </div>
-              ))}
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── MODULES ─────────────────────────────────────────────────────────────────
+function Modules() {
+  const modules = [
+    { num: "01", title: "Psychologische Astrologie verstehen", sub: "Klare, tiefe Deutung von Geburtshoroskopen" },
+    { num: "02", title: "Emotionen & Identität", sub: "Dein inneres System erkennen und integrieren" },
+    { num: "03", title: "Kommunikation & Sichtbarkeit", sub: "Deine Stimme finden und dich zeigen" },
+    { num: "04", title: "Selbstwert, Geld & Beziehungen", sub: "Muster erkennen und verändern" },
+    { num: "05", title: "Ängste & Intuition", sub: "Sicherheit im Unbekannten entwickeln" },
+    { num: "06", title: "Blockaden lösen", sub: "Dein inneres Drehbuch neu schreiben" },
+    { num: "07", title: "Wachstum & Ausrichtung", sub: "Vertrauen und Richtung finden" },
+    { num: "08", title: "Transite & Lebensphasen", sub: "Timing und Zyklen verstehen" },
+    { num: "09", title: "Praxis: Readings & Coaching", sub: "Echte Begleitung lernen" },
+    { num: "10", title: "Dein Soul Business", sub: "Sichtbar werden und losgehen" },
+  ];
+
+  return (
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.dark }}>
+      <div className="max-w-5xl mx-auto">
+        <Reveal>
+          <div className="text-center mb-20">
+            <Kicker light>Die 10 Module</Kicker>
+            <h2 style={{ fontFamily: "var(--font-heading)", color: C.bg, fontWeight: 400 }}
+              className="text-[2.2rem] sm:text-[2.8rem] md:text-[3.4rem] leading-[1.12] mb-4">
+              Dein Weg.{" "}
+              <em className="italic" style={{ color: C.lavender }}>Schritt für Schritt.</em>
+            </h2>
+            <p style={{ fontFamily: "var(--font-body)", color: C.light }}
+              className="font-light text-[14px] mt-6 max-w-md mx-auto leading-[1.8]">
+              10 Monate. 10 Module. Jedes baut auf dem vorherigen auf.
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid md:grid-cols-2 gap-x-12">
+          {modules.map((mod, i) => (
+            <Reveal key={i} delay={i * 35} from={i < 5 ? "left" : "right"}>
+              <div className="flex gap-5 items-start py-5"
+                style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                <span style={{ fontFamily: "var(--font-heading)", color: C.lavender }}
+                  className="shrink-0 text-xs italic pt-1 w-7">
+                  {mod.num}
+                </span>
+                <div>
+                  <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.85)" }}
+                    className="font-medium text-[13px]">
+                    {mod.title}
+                  </p>
+                  <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.35)" }}
+                    className="font-light text-[12px] mt-0.5">
+                    {mod.sub}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={400}>
+          <div className="text-center mt-16">
+            <p style={{ fontFamily: "var(--font-body)", color: C.light }}
+              className="font-light text-[13px] leading-relaxed">
+              Monatliche Live Calls &middot; Live Samstage &middot; Alle Aufzeichnungen inklusive
+            </p>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+// ─── STORY ───────────────────────────────────────────────────────────────────
+function Story() {
+  return (
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.bg }}>
+      <div className="max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-12 md:gap-24 items-center">
+
+          <Reveal from="left">
+            <div className="relative aspect-[3/4] w-full overflow-hidden">
+              <img src="/story.jpg" alt="Miia Moon"
+                className="absolute inset-0 w-full h-full object-cover object-center" />
+            </div>
+          </Reveal>
+
+          <Reveal from="right" delay={100}>
+            <div>
+              <Kicker>Über Miia</Kicker>
+              <div className="space-y-6">
+                <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+                  className="font-light leading-[1.9] text-[15px]">
+                  Ich dachte lange, ich bräuchte noch eine Ausbildung, noch ein Zertifikat, noch mehr Wissen. Aber egal wie viel ich gelernt habe:
+                </p>
+                <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+                  className="text-xl sm:text-2xl italic leading-relaxed">
+                  Mein Leben hat sich erst verändert, als ich aufgehört habe, mich zu verstecken.
+                  Als ich angefangen habe, meiner Stimme zu vertrauen.
+                </p>
+                <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+                  className="font-light leading-[1.9] text-[15px]">
+                  Genau deshalb gibt es PACA, nicht damit du noch mehr Wissen sammelst, sondern damit du anfängst, das Leben zu leben, auf das du so richtig Bock hast.
+                </p>
+              </div>
             </div>
           </Reveal>
         </div>
@@ -993,33 +637,136 @@ function FAQ() {
   );
 }
 
-// ─── FINAL CTA ────────────────────────────────────────────────────────────────
-function FinalCTA() {
+// ─── INVESTMENT ──────────────────────────────────────────────────────────────
+function Investment() {
   return (
-    <section className="relative overflow-hidden min-h-screen flex items-end">
-      {/* Full-bleed beach photo — graded to match the cool sky/sand palette */}
-      <img src="/cta.jpg" alt=""
-        className="absolute inset-0 w-full h-full object-cover object-center" />
-      {/* Bottom dark gradient for text legibility */}
-      <div className="absolute inset-0"
-        style={{ background: "linear-gradient(to top, rgba(30,28,26,0.88) 0%, rgba(30,28,26,0.30) 50%, rgba(30,28,26,0.0) 100%)" }} />
-
-      <div className="relative z-10 w-full px-8 sm:px-14 pb-20 md:pb-28">
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.cream }}>
+      <div className="max-w-5xl mx-auto">
         <Reveal>
-          <Kicker onDark>Dein nächster Schritt</Kicker>
-          <h2 style={{ fontFamily: "var(--font-playfair)", color: "#f4f0e8" }}
-            className="text-4xl sm:text-5xl md:text-6xl font-light italic leading-tight mb-4 max-w-2xl">
-            Du musst nicht länger warten.
-          </h2>
-          <p style={{ fontFamily: "var(--font-jost)", color: "#c4b498" }}
-            className="font-light text-sm leading-relaxed max-w-lg mb-10">
-            Wenn du beim Lesen gemerkt hast, dass dich das hier trifft, dann ist das kein Zufall.<br />
-            Du kannst weiter Wissen sammeln oder anfangen, es wirklich zu leben.
-          </p>
-          <CTAButton light large>Jetzt starten</CTAButton>
-          <p style={{ fontFamily: "var(--font-jost)", color: "#7a7060" }}
-            className="mt-5 text-[11px] font-light tracking-wide">
-            10 Module · 10 Monate · Lebenslanger Zugriff
+          <div className="text-center mb-16">
+            <Kicker>Investment</Kicker>
+            <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-[2.2rem] sm:text-[2.8rem] md:text-[3.4rem] leading-[1.12] mb-6">
+              Deine Investition{" "}
+              <em className="italic" style={{ color: C.lavender }}>in dich selbst.</em>
+            </h2>
+            <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+              className="font-light text-[15px] leading-[1.8] max-w-lg mx-auto">
+              Diese Ausbildung ist für dich, wenn du bereit bist,
+              dich selbst in diesem Prozess mitzunehmen und wirklich loszugehen.
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal delay={100}>
+          <div className="max-w-2xl mx-auto mb-20">
+            <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-xl sm:text-2xl italic leading-relaxed mb-10">
+              Was du aus PACA mitnimmst
+            </p>
+            <div className="space-y-4">
+              {[
+                "Du lernst Astrologie auf einem Niveau, mit dem du professionelle Readings geben kannst.",
+                "Du lernst Menschen sicher durch Veränderungsprozesse zu begleiten und wirkliche Ergebnisse zu erzielen.",
+                "Du entwickelst die Selbstführung, Sichtbarkeit und Klarheit, um für deine Vision loszugehen.",
+                "Du baust das Fundament für eine Arbeit auf, die sich wirklich nach dir anfühlt.",
+              ].map((item, i) => (
+                <div key={i} className="flex gap-4 items-start">
+                  <span style={{ color: C.lavender }} className="shrink-0 text-[14px] mt-[1px]">&#10003;</span>
+                  <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+                    className="font-light text-[15px] leading-[1.7]">
+                    {item}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontFamily: "var(--font-body)", color: C.taupe }}
+              className="text-[13px] font-light mt-8 tracking-wide">
+              10 Monate. Live Calls. Praxis. Community.
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid md:grid-cols-[1.2fr_1fr] gap-6 items-start">
+          <Reveal from="left">
+            <div className="p-12 sm:p-14" style={{ background: C.dark }}>
+              <p style={{ fontFamily: "var(--font-body)", color: C.bg, fontWeight: 600 }}
+                className="text-[11px] tracking-[0.2em] uppercase mb-4">
+                Early Bird bis 19.07.2026
+              </p>
+              <span style={{ fontFamily: "var(--font-heading)", color: C.bg, fontWeight: 300 }}
+                className="block text-[3.5rem] sm:text-[4rem] leading-none mb-1">
+                2.250 &euro;
+              </span>
+              <p style={{ fontFamily: "var(--font-body)", color: C.light }}
+                className="text-[13px] font-light mb-2">
+                <span style={{ textDecoration: "line-through", color: "rgba(255,255,255,0.35)" }}>Regulär 2.800 &euro;</span>
+              </p>
+              <p style={{ fontFamily: "var(--font-body)", color: C.lavSoft }}
+                className="text-[12px] font-light mb-10">
+                Spare 550 € gegenüber dem regulären Preis. Dies ist der niedrigste Preis, zu dem die Ausbildung jemals verfügbar sein wird. Auch in 3 oder 6 Raten zahlbar.
+              </p>
+              <div className="space-y-3 mb-12">
+                {[
+                  "10 Module über 10 Monate",
+                  "Monatliche Live Calls + Live Samstage",
+                  "Alle Aufzeichnungen inklusive",
+                  "Lebenslanger Zugriff",
+                  "Ausbildungsstart 22. August 2026",
+                ].map((feat, i) => (
+                  <div key={i} className="flex gap-4 items-center">
+                    <div className="w-4 h-[1px] shrink-0" style={{ background: C.lavender }} />
+                    <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.7)" }}
+                      className="text-[13px] font-light">
+                      {feat}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <CTAButton variant="lavender" large>Schreib AUSBILDUNG auf Instagram</CTAButton>
+            </div>
+          </Reveal>
+
+          <Reveal from="right" delay={100}>
+            <div className="space-y-4">
+              <div className="p-8" style={{ background: C.bg }}>
+                <p style={{ fontFamily: "var(--font-body)", color: C.lavender, fontWeight: 500 }}
+                  className="text-[10px] tracking-[0.3em] uppercase mb-2">
+                  3 Raten
+                </p>
+                <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+                  className="text-2xl">
+                  3 &times; 784 &euro;
+                </p>
+              </div>
+
+              <div className="p-8" style={{ background: C.bg }}>
+                <p style={{ fontFamily: "var(--font-body)", color: C.lavender, fontWeight: 500 }}
+                  className="text-[10px] tracking-[0.3em] uppercase mb-2">
+                  6 Raten
+                </p>
+                <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
+                  className="text-2xl">
+                  6 &times; 408 &euro;
+                </p>
+              </div>
+
+              <div className="p-8" style={{ background: C.bg }}>
+                <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+                  className="text-[13px] font-light leading-relaxed">
+                  Schreib mir einfach AUSBILDUNG auf Instagram und wir besprechen alles Weitere persönlich.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal delay={200}>
+          <p style={{ fontFamily: "var(--font-body)", color: C.taupe }}
+            className="text-[11px] font-light leading-relaxed mt-14 max-w-xl text-center mx-auto">
+            Hinweis: Diese Ausbildung dient der persönlichen und beruflichen Weiterbildung.
+            Sie ersetzt keine medizinische oder psychotherapeutische Behandlung.
           </p>
         </Reveal>
       </div>
@@ -1027,42 +774,141 @@ function FinalCTA() {
   );
 }
 
-// ─── FOOTER ───────────────────────────────────────────────────────────────────
+// ─── FAQ ─────────────────────────────────────────────────────────────────────
+function FAQ() {
+  const [open, setOpen] = useState<number | null>(null);
+  const items = [
+    { q: "Brauche ich Vorkenntnisse in Astrologie?", a: "Nein. Die Ausbildung ist so aufgebaut, dass du ohne Vorkenntnisse einsteigen kannst. Alles wird von Grund auf vermittelt, verbunden mit Praxis und innerer Arbeit." },
+    { q: "Ist das eine Astrologen oder Coaching Ausbildung?", a: "Beides. Du lernst psychologische Astrologie auf professionellem Niveau: Geburtshoroskope deuten, Transite lesen, Lebensphasen einordnen. Gleichzeitig lernst du echte Coaching Techniken, Nervensystemarbeit und somatische Methoden, um Menschen nicht nur zu analysieren, sondern sie sicher durch Prozesse zu begleiten. Dazu kommen Business Aufbau, Personal Branding und Sichtbarkeit. Psychologische Astrologie, Coaching und Verkörperung in einer Ausbildung." },
+    { q: "Wie lange habe ich Zugriff?", a: "Du hast lebenslangen Zugriff auf alle Videomodule und Skripte." },
+    { q: "Kann ich neben meinem Job teilnehmen?", a: "Ja. Die Ausbildung ist online und so gestaltet, dass du sie neben deinem Alltag integrieren kannst. Alle Live Calls werden aufgezeichnet." },
+    { q: "Wie läuft die Anmeldung?", a: "Schreib mir einfach AUSBILDUNG auf Instagram. Wir besprechen alles Weitere persönlich und ich beantworte dir alle Fragen." },
+  ];
+
+  return (
+    <section className="py-28 md:py-40 px-6 sm:px-10"
+      style={{ background: C.bg }}>
+      <div className="max-w-3xl mx-auto">
+        <Reveal>
+          <div className="text-center mb-16">
+            <Kicker>Häufige Fragen</Kicker>
+            <h2 style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 400 }}
+              className="text-[2.2rem] sm:text-[2.8rem]">
+              FAQ
+            </h2>
+          </div>
+        </Reveal>
+
+        <Reveal delay={100}>
+          <div>
+            {items.map((item, i) => (
+              <div key={i} style={{ borderBottom: `1px solid ${C.sand}` }}>
+                <button onClick={() => setOpen(open === i ? null : i)}
+                  className="w-full flex justify-between items-center py-7 text-left cursor-pointer">
+                  <span style={{ fontFamily: "var(--font-body)", color: C.dark }}
+                    className="font-medium text-[14px] pr-8">
+                    {item.q}
+                  </span>
+                  <span style={{ fontFamily: "var(--font-heading)", color: C.lavender }}
+                    className="shrink-0 text-xl font-light">
+                    {open === i ? "\u2212" : "+"}
+                  </span>
+                </button>
+                <div style={{
+                  maxHeight: open === i ? "200px" : "0",
+                  overflow: "hidden",
+                  transition: "max-height 0.3s ease",
+                }}>
+                  <p style={{ fontFamily: "var(--font-body)", color: C.medium }}
+                    className="pb-7 font-light leading-[1.8] text-[14px]">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+// ─── FINAL CTA ───────────────────────────────────────────────────────────────
+function FinalCTA() {
+  return (
+    <section className="relative overflow-hidden min-h-screen flex items-center">
+      <img src="/cta.jpg" alt=""
+        className="absolute inset-0 w-full h-full object-cover object-center" />
+      <div className="absolute inset-0"
+        style={{ background: "linear-gradient(to top, rgba(44,40,37,0.88) 0%, rgba(44,40,37,0.70) 50%, rgba(44,40,37,0.50) 100%)" }} />
+
+      <div className="relative z-10 w-full px-8 sm:px-16 py-24 md:py-32 max-w-3xl mx-auto text-center">
+        <Reveal>
+          <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.5)" }}
+            className="font-light text-[15px] leading-[1.9] mb-10 max-w-xl mx-auto">
+            Du bist nicht nur hier, weil du Astrologie lernen willst.
+            Du bist hier, weil du spürst, dass mehr in dir steckt: mehr Leben, mehr Fülle und mehr Einfluss.
+          </p>
+          <h2 style={{ fontFamily: "var(--font-heading)", color: C.bg, fontWeight: 300 }}
+            className="text-[1.8rem] sm:text-[2.4rem] md:text-[3rem] italic leading-[1.15] mb-10 max-w-2xl mx-auto">
+            PACA gibt dir die Werkzeuge &amp; einen Raum, in dem du aufhörst, dich kleinzuhalten,{" "}
+            <span style={{ color: C.lavender }}>
+              damit du für das losgehst, wofür du eigentlich hergekommen bist.
+            </span>
+          </h2>
+          <p style={{ fontFamily: "var(--font-heading)", color: "rgba(255,255,255,0.6)", fontWeight: 300 }}
+            className="text-lg italic mb-12">
+            Ich freue mich darauf, dich zu begleiten.
+          </p>
+          <CTAButton variant="lavender" large>Ausbildung anfragen</CTAButton>
+          <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.25)" }}
+            className="mt-6 text-[11px] font-light tracking-wide">
+            10 Module &middot; 10 Monate &middot; Ausbildungsstart 22. August 2026
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+// ─── FOOTER ──────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer className="py-8 px-6"
-      style={{ background: "#28201a", borderTop: "1px solid #38301e" }}>
-      <div className="max-w-6xl mx-auto flex items-center justify-between">
+    <footer className="py-10 px-6"
+      style={{ background: C.dark }}>
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <Logo light />
-        <p style={{ fontFamily: "var(--font-jost)", color: "#9a8c7c" }}
-          className="text-[11px] tracking-widest uppercase">
-          © 2026 Miia Moon
-        </p>
+        <div className="flex items-center gap-8">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+            style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.4)" }}
+            className="text-[11px] tracking-widest uppercase hover:text-white transition-colors">
+            Instagram
+          </a>
+          <p style={{ fontFamily: "var(--font-body)", color: "rgba(255,255,255,0.2)" }}
+            className="text-[11px] tracking-widest uppercase">
+            &copy; 2026 Miia Moon
+          </p>
+        </div>
       </div>
     </footer>
   );
 }
 
-// ─── PAGE ─────────────────────────────────────────────────────────────────────
+// ─── PAGE ────────────────────────────────────────────────────────────────────
 export default function Page() {
   return (
     <>
       <Nav />
       <main>
         <Hero />
-        <Pain />
-        <Transformation />
-        <WhyDifferent />
-        <BridgeToDark />
-        <Offer />
-        <Method />
-        <Modules />
-        <BridgeToLight />
-        <Business />
-        <Story />
+        <Recognition />
+        <TransformationSplit />
         <Testimonials />
-        <Pricing />
-        <LeadMagnet />
+        <SoulBusiness />
+        <WhyMethod />
+        <Modules />
+        <Story />
+        <Investment />
         <FAQ />
         <FinalCTA />
       </main>
