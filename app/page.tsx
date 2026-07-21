@@ -737,7 +737,7 @@ function Investment() {
                 </p>
                 <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
                   className="text-2xl">
-                  3 &times; 890 &euro;
+                  3 &times; 908 &euro;
                 </p>
               </div>
 
@@ -748,7 +748,7 @@ function Investment() {
                 </p>
                 <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
                   className="text-2xl">
-                  6 &times; 440 &euro;
+                  6 &times; 467 &euro;
                 </p>
               </div>
 
