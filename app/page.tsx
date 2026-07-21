@@ -693,19 +693,19 @@ function Investment() {
             <div className="p-12 sm:p-14" style={{ background: C.dark }}>
               <p style={{ fontFamily: "var(--font-body)", color: C.bg, fontWeight: 600 }}
                 className="text-[11px] tracking-[0.2em] uppercase mb-4">
-                Early Bird bis 19.07.2026
+                Early Bird bis 02.08.2026
               </p>
               <span style={{ fontFamily: "var(--font-heading)", color: C.bg, fontWeight: 300 }}
                 className="block text-[3.5rem] sm:text-[4rem] leading-none mb-1">
-                2.250 &euro;
+                2.600 &euro;
               </span>
               <p style={{ fontFamily: "var(--font-body)", color: C.light }}
                 className="text-[13px] font-light mb-2">
-                <span style={{ textDecoration: "line-through", color: "rgba(255,255,255,0.35)" }}>Regulär 2.800 &euro;</span>
+                <span style={{ textDecoration: "line-through", color: "rgba(255,255,255,0.35)" }}>Regulär 3.860 &euro;</span>
               </p>
               <p style={{ fontFamily: "var(--font-body)", color: C.lavSoft }}
                 className="text-[12px] font-light mb-10">
-                Spare 550 € gegenüber dem regulären Preis. Dies ist der niedrigste Preis, zu dem die Ausbildung jemals verfügbar sein wird. Auch in 3 oder 6 Raten zahlbar.
+                Spare 1.260 € gegenüber dem regulären Preis. Dies ist der niedrigste Preis, zu dem die Ausbildung jemals verfügbar sein wird. Auch in 3 oder 6 Raten zahlbar.
               </p>
               <div className="space-y-3 mb-12">
                 {[
@@ -737,7 +737,7 @@ function Investment() {
                 </p>
                 <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
                   className="text-2xl">
-                  3 &times; 784 &euro;
+                  3 &times; 908 &euro;
                 </p>
               </div>
 
@@ -748,7 +748,7 @@ function Investment() {
                 </p>
                 <p style={{ fontFamily: "var(--font-heading)", color: C.dark, fontWeight: 300 }}
                   className="text-2xl">
-                  6 &times; 408 &euro;
+                  6 &times; 467 &euro;
                 </p>
               </div>
 
