@@ -16,9 +16,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Psychologische Astrologen Coaching Ausbildung (PACA) | Miia Moon",
+  title: "PACA – Psychologische Astrologie Coaching Ausbildung | Miia Moon",
   description:
-    "Werde Astrologin und Coach: Die Premium-Ausbildung in psychologischer Astrologie, Coaching und Nervensystemarbeit. Lerne Astrologie professionell, begleite Menschen und baue dein Soul Business auf. 10 Module, 10 Monate, online.",
+    "Lerne, Menschen zu verstehen. 10 Monate psychologische Astrologie, Coaching und persönliche Transformation. Geburtshoroskope deuten, unbewusste Muster erkennen, Menschen begleiten. Neuer Durchgang ab 21. März 2027.",
   keywords: [
     "Astrologie Ausbildung",
     "Astrologie Coaching Ausbildung",
@@ -26,24 +26,24 @@ export const metadata: Metadata = {
     "Astrologie lernen",
     "Astrologin werden",
     "Coaching Ausbildung",
-    "Spirituelles Business",
-    "Soul Business aufbauen",
+    "Geburtshoroskop deuten",
     "Astrologie Ausbildung online",
     "Coaching Ausbildung Frauen",
     "Nervensystemarbeit",
-    "Personal Brand aufbauen",
+    "Astrologie Coaching",
+    "PACA Ausbildung",
   ],
   openGraph: {
-    title: "Psychologische Astrologen Coaching Ausbildung, für Frauen die sichtbar werden wollen | Miia Moon",
+    title: "PACA – Lerne, Menschen zu verstehen. Und dich selbst gleich mit. | Miia Moon",
     description:
-      "Psychologische Astrologie, Coaching und Nervensystemarbeit. Werde zur Frau, die ihrer Stimme vertraut und Menschen bewegt.",
+      "10 Monate psychologische Astrologie, Coaching und Transformation. Geburtshoroskope verstehen, Muster erkennen, Menschen begleiten. Ab 21. März 2027.",
     type: "website",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Miia Moon – Psychologische Astrologie Coaching Ausbildung",
+        alt: "Miia Moon – PACA Psychologische Astrologie Coaching Ausbildung",
       },
     ],
   },
